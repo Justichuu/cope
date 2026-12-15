@@ -68,7 +68,7 @@
   <h2>Now say one thing</h2>
   <textarea id="text" placeholder="Whatever is true right now."></textarea>
   <p class="note" style="margin:10px 0 6px">
-    Mark it if it is heavy, so it only reaches somebody who asked for it.
+    Mark it if it is heavy. The server can hold a mark back from a reader who refuses it. This page accepts every mark and filters with your word list.
   </p>
   <div class="row marks" id="say-marks"></div>
   <div class="row" style="margin-top:12px">
@@ -259,7 +259,7 @@ async function say(){
     sayMarks.querySelectorAll('input').forEach(i=>i.checked=false);
     mayspeak = false;
     document.getElementById('say-box').hidden = true;
-    note('hear-note', 'said. one person will hear it. listen again when you want to speak again.');
+    note('hear-note', 'said. at most one person will hear it, and it is forgotten after 20 minutes. listen again when you want to speak again.');
   } catch {
     note('say-note', 'could not reach the wire');
   } finally {
