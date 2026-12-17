@@ -251,10 +251,12 @@ async function say(){
   const btn = document.getElementById('say');
   btn.disabled = true;
   try {
-    await fetch('/say', {
+    const r = await fetch('/say', {
       method:'POST', headers:{'content-type':'application/json'},
       body: JSON.stringify({ text, marks: chosenMarks() })
     });
+    // Refused (too long a body, for one): keep the words so nothing is lost.
+    if (!r.ok) { note('say-note', 'not sent. your words are still in the box.'); return; }
     box.value = '';
     sayMarks.querySelectorAll('input').forEach(i=>i.checked=false);
     mayspeak = false;

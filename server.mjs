@@ -78,7 +78,7 @@ async function body(req) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
 }
 
-const server = createServer(async (req, res) => {
+async function handle(req, res) {
   const url = new URL(req.url, 'http://localhost');
 
   if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
@@ -112,7 +112,9 @@ const server = createServer(async (req, res) => {
     } catch {
       return json(res, 400, { error: 'bad request' });
     }
-    text = String(text).trim().slice(0, MAX_LENGTH);
+    // Cut at the limit, but never through the middle of an emoji or other
+    // two-part character: half of one arrives as a broken glyph.
+    text = String(text).trim().slice(0, MAX_LENGTH).replace(/[\uD800-\uDBFF]$/, '');
     if (!text) return json(res, 400, { error: 'nothing to say' });
     marks = (Array.isArray(marks) ? marks : []).filter((m) => typeof m === 'string').slice(0, 6);
 
@@ -123,6 +125,15 @@ const server = createServer(async (req, res) => {
   }
 
   json(res, 404, { error: 'no' });
+}
+
+// One bad request (a path like `//` that URL cannot parse) must not stop the
+// process: that would drop every message still waiting.
+const server = createServer((req, res) => {
+  handle(req, res).catch(() => {
+    if (!res.headersSent) json(res, 400, { error: 'bad request' });
+    else res.end();
+  });
 });
 
 server.listen(PORT, () => {
