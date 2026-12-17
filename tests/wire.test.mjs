@@ -39,4 +39,10 @@ test('a path URL cannot parse is refused and the room stays up', async () => {
   assert.equal((await post('/hear', {accepts: []})).text, 'still here');
 });
 
+test('the length cut never splits an emoji in half', async () => {
+  await post('/say', {text: 'a'.repeat(1199) + '\u{1F600}', marks: []});
+  const {text} = await post('/hear', {accepts: []});
+  assert.equal(text, 'a'.repeat(1199));
+});
+
 test.after(() => server.kill());

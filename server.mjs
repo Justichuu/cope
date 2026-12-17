@@ -112,7 +112,9 @@ async function handle(req, res) {
     } catch {
       return json(res, 400, { error: 'bad request' });
     }
-    text = String(text).trim().slice(0, MAX_LENGTH);
+    // Cut at the limit, but never through the middle of an emoji or other
+    // two-part character: half of one arrives as a broken glyph.
+    text = String(text).trim().slice(0, MAX_LENGTH).replace(/[\uD800-\uDBFF]$/, '');
     if (!text) return json(res, 400, { error: 'nothing to say' });
     marks = (Array.isArray(marks) ? marks : []).filter((m) => typeof m === 'string').slice(0, 6);
 
