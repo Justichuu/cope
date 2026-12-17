@@ -78,7 +78,7 @@ async function body(req) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
 }
 
-const server = createServer(async (req, res) => {
+async function handle(req, res) {
   const url = new URL(req.url, 'http://localhost');
 
   if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
@@ -123,6 +123,15 @@ const server = createServer(async (req, res) => {
   }
 
   json(res, 404, { error: 'no' });
+}
+
+// One bad request (a path like `//` that URL cannot parse) must not stop the
+// process: that would drop every message still waiting.
+const server = createServer((req, res) => {
+  handle(req, res).catch(() => {
+    if (!res.headersSent) json(res, 400, { error: 'bad request' });
+    else res.end();
+  });
 });
 
 server.listen(PORT, () => {
